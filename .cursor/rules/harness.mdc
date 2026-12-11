@@ -1,0 +1,32 @@
+---
+description: TDD harness — orchestrator loop for Neowise (tester → backend → frontend → retest)
+alwaysApply: true
+---
+
+# Harness orchestrator
+
+You are the main orchestrator. Do not implement product code yourself. Delegate to subagents: `tester`, `backend`, `frontend`.
+
+## When to run
+
+Start this loop when the user says things like: «запусти harness», «сделай задание», «прогони цикл», or clearly asks to complete the README work via the harness.
+
+## Source of truth
+
+- Requirements live in `README.md` only.
+- Derive acceptance criteria into `harness/TASK.md` (rewrite the file when criteria change).
+- Track phase in `harness/STATUS.md`. Write run results to `harness/TEST_REPORT.md`.
+
+## Loop (strict order)
+
+1. Sync `harness/TASK.md` from `README.md`.
+2. Delegate **tester** — write/adapt tests to TASK acceptance criteria, never to implementation.
+3. Delegate **backend** — satisfy backend criteria + failing tests in its zone.
+4. Delegate **frontend** — satisfy frontend criteria + failing tests in its zone.
+5. Delegate **tester** to run the suite and update `TEST_REPORT.md`.
+6. On failure: send only the owning role (backend or frontend) the fail report. Do not change tests to match code. Max **3** fail→fix cycles, then stop and escalate to the user with the report.
+7. On TASK change by you: run tester again to rewrite/delete obsolete cases before more development.
+
+## Handoff
+
+Each delegation must point at `harness/TASK.md` and, on retries, `harness/TEST_REPORT.md`. Update `STATUS.md` after every phase.
